@@ -1,0 +1,91 @@
+VALIDACIÓN DEL PROGRAMA DEL DINOSAURIO
+Fuente: Grupo 4/1_dinosaurio.txt
+Ruta: lexer -> parser -> semántico -> generación .tm -> tm.exe
+Referencia independiente: Decimal con precisión de 40 dígitos.
+kg = libras * 0.45359237; m = pies * 0.3048.
+Tolerancia absoluta: 0.0000005 por resultado (salida TM de seis decimales).
+Casos ejecutados: 20; correctos: 20.
+Los datos son casos de validación; no se conocen los usados por la docente.
+
+01 cero: entrada 0 libras, 0 pies
+   Referencia exacta: 0E-8 kg; 0.0000 m
+   Salida TM:        0 kg; 0 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+02 peso_cero: entrada 0 libras, 10 pies
+   Referencia exacta: 0E-8 kg; 3.0480 m
+   Salida TM:        0 kg; 3.048 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+03 longitud_cero: entrada 100 libras, 0 pies
+   Referencia exacta: 45.35923700 kg; 0.0000 m
+   Salida TM:        45.359237 kg; 0 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+04 una_unidad: entrada 1 libras, 1 pies
+   Referencia exacta: 0.45359237 kg; 0.3048 m
+   Salida TM:        0.453592 kg; 0.3048 m
+   Error absoluto:   3.7E-7 kg; 0.0000 m; CORRECTO
+05 dos_unidades: entrada 2 libras, 2 pies
+   Referencia exacta: 0.90718474 kg; 0.6096 m
+   Salida TM:        0.907185 kg; 0.6096 m
+   Error absoluto:   2.6E-7 kg; 0.0000 m; CORRECTO
+06 diez_unidades: entrada 10 libras, 10 pies
+   Referencia exacta: 4.53592370 kg; 3.0480 m
+   Salida TM:        4.535924 kg; 3.048 m
+   Error absoluto:   3.0E-7 kg; 0.0000 m; CORRECTO
+07 cien_unidades: entrada 100 libras, 100 pies
+   Referencia exacta: 45.35923700 kg; 30.4800 m
+   Salida TM:        45.359237 kg; 30.48 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+08 ejemplo_base: entrada 1000 libras, 50 pies
+   Referencia exacta: 453.59237000 kg; 15.2400 m
+   Salida TM:        453.59237 kg; 15.24 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+09 medias_unidades: entrada 0.5 libras, 0.5 pies
+   Referencia exacta: 0.226796185 kg; 0.15240 m
+   Salida TM:        0.226796 kg; 0.1524 m
+   Error absoluto:   1.85E-7 kg; 0.00000 m; CORRECTO
+10 cuartos: entrada 0.25 libras, 0.25 pies
+   Referencia exacta: 0.1133980925 kg; 0.076200 m
+   Salida TM:        0.113398 kg; 0.0762 m
+   Error absoluto:   9.25E-8 kg; 0.000000 m; CORRECTO
+11 decimales: entrada 123.456 libras, 78.9 pies
+   Referencia exacta: 55.99869963072 kg; 24.04872 m
+   Salida TM:        55.9987 kg; 24.04872 m
+   Error absoluto:   3.6928E-7 kg; 0.00000 m; CORRECTO
+12 dinosaurio_grande: entrada 15000 libras, 40 pies
+   Referencia exacta: 6803.88555000 kg; 12.1920 m
+   Salida TM:        6803.88555 kg; 12.192 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+13 dinosaurio_muy_grande: entrada 100000 libras, 120 pies
+   Referencia exacta: 45359.23700000 kg; 36.5760 m
+   Salida TM:        45359.237 kg; 36.576 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+14 decimales_y_enteros: entrada 2500.75 libras, 35 pies
+   Referencia exacta: 1134.3211192775 kg; 10.6680 m
+   Salida TM:        1134.321119 kg; 10.668 m
+   Error absoluto:   2.775E-7 kg; 0.0000 m; CORRECTO
+15 ambos_decimales: entrada 1000.5 libras, 50.5 pies
+   Referencia exacta: 453.819166185 kg; 15.39240 m
+   Salida TM:        453.819166 kg; 15.3924 m
+   Error absoluto:   1.85E-7 kg; 0.00000 m; CORRECTO
+16 dato_pequeno: entrada 0.001 libras, 0.001 pies
+   Referencia exacta: 0.00045359237 kg; 0.0003048 m
+   Salida TM:        0.000454 kg; 0.000305 m
+   Error absoluto:   4.0763E-7 kg; 2E-7 m; CORRECTO
+17 limite_de_presentacion: entrada 0.000001 libras, 0.000001 pies
+   Referencia exacta: 4.5359237E-7 kg; 3.048E-7 m
+   Salida TM:        0 kg; 0 m
+   Error absoluto:   4.5359237E-7 kg; 3.048E-7 m; CORRECTO
+18 muchos_decimales: entrada 12345.678901 libras, 123.456789 pies
+   Referencia exacta: 5599.90575196358537 kg; 37.6296292872 m
+   Salida TM:        5599.905752 kg; 37.629629 m
+   Error absoluto:   3.641463E-8 kg; 2.872E-7 m; CORRECTO
+19 peso_muy_grande: entrada 100000000 libras, 500 pies
+   Referencia exacta: 45359237.00000000 kg; 152.4000 m
+   Salida TM:        45359237 kg; 152.4 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+20 longitud_muy_grande: entrada 2000 libras, 1000000 pies
+   Referencia exacta: 907.18474000 kg; 304800.0000 m
+   Salida TM:        907.18474 kg; 304800 m
+   Error absoluto:   0E-8 kg; 0.0000 m; CORRECTO
+
+Resultado general: APROBADO

@@ -8,8 +8,14 @@ main {
     int categoria, horas;
     float sueldo, precio_hora, pago_extra, total;
 
+    cout << "CALCULO DEL PAGO DEL TRABAJADOR";
+    cout << "Total a pagar = sueldo base mas pago de horas extra. Se pagan como maximo 30 horas extra.";
+    cout << "Tarifa por categoria: 1 = 30, 2 = 38, 3 = 50, 4 = 70. Otras categorias no reciben pago extra.";
+    cout << "Ingrese el sueldo base (dinero):";
     cin >> sueldo;
+    cout << "Ingrese la categoria del trabajador:";
     cin >> categoria;
+    cout << "Ingrese las horas extra trabajadas:";
     cin >> horas;
 
     if horas > 30 then

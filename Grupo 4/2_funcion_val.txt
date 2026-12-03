@@ -8,7 +8,12 @@ main {
     int num, v;
     float val;
 
+    cout << "CALCULO DE LA FUNCION VAL";
+    cout << "Elija NUM: 1 calcula 100 por V; 2 calcula 100 elevado a V; 3 calcula 100 dividido entre V.";
+    cout << "Cualquier otro NUM produce cero. En la opcion 3, V debe ser distinto de cero.";
+    cout << "Ingrese NUM (opcion):";
     cin >> num;
+    cout << "Ingrese V (entero):";
     cin >> v;
 
     if num == 1 then
@@ -25,5 +30,5 @@ main {
         end
     end
 
-    cout << "VAL = " << val;
+    cout << "Resultado VAL de la operacion seleccionada: " << val;
 }

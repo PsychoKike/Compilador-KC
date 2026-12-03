@@ -9,10 +9,18 @@ main {
     int clave, cant, b1, b2, b3, b4, b5;
     float p1, p2, p3, p4, p5, precio, importe, total;
 
+    cout << "VENTA DE BOLETOS DEL ESTADIO";
+    cout << "Primero registre los precios de las cinco localidades. Despues registre clave y cantidad por venta.";
+    cout << "Para terminar capture -1 como clave y -1 como cantidad. Al final vera boletos por tipo y recaudacion.";
+    cout << "Ingrese el precio de la localidad 1:";
     cin >> p1;
+    cout << "Ingrese el precio de la localidad 2:";
     cin >> p2;
+    cout << "Ingrese el precio de la localidad 3:";
     cin >> p3;
+    cout << "Ingrese el precio de la localidad 4:";
     cin >> p4;
+    cout << "Ingrese el precio de la localidad 5:";
     cin >> p5;
 
     b1 = 0;
@@ -22,7 +30,9 @@ main {
     b5 = 0;
     total = 0;
 
+    cout << "Ingrese la clave de localidad (1 a 5; -1 para terminar):";
     cin >> clave;
+    cout << "Ingrese la cantidad de boletos (-1 si esta terminando):";
     cin >> cant;
     while clave != -1
         precio = 0;
@@ -53,11 +63,13 @@ main {
         importe = precio * cant;
         total = total + importe;
 
-        cout << "Clave: " << clave;
-        cout << "Cantidad: " << cant;
-        cout << "Importe: " << importe;
+        cout << "Localidad de la venta registrada: " << clave;
+        cout << "Boletos de esta venta: " << cant;
+        cout << "Importe cobrado por esta venta: " << importe;
 
+        cout << "Ingrese la clave de la siguiente venta (1 a 5; -1 para terminar):";
         cin >> clave;
+        cout << "Ingrese la cantidad de boletos (-1 si esta terminando):";
         cin >> cant;
     end
 

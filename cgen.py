@@ -164,7 +164,11 @@ class GeneradorTM:
             for salida in nodo.children:
                 for parte in salida.children:
                     if parte.type == 'cadena':
-                        e.comentario(f"cout: cadena {parte.leaf} (la TM no imprime texto)")
+                        # Imprimir bytes UTF-8 permite conservar las etiquetas del fuente.
+                        texto = parte.leaf[1:-1]
+                        for caracter in (texto + '\n').encode('utf-8'):
+                            e.emit_rm("LDC", AC1, caracter, 0, "cout: caracter")
+                            e.emit_ro("OUTC", AC1, 0, 0, "cout: imprimir caracter")
                     else:
                         self.gen_exp(parte)
                         e.emit_ro("OUT", AC, 0, 0, "cout: escribir ac")

@@ -9,6 +9,7 @@ from file_operations import (
 
 from menu import create_menu
 from buttons import create_buttons
+from terminal_tm import TerminalTM
 
 
 # =========================
@@ -216,6 +217,7 @@ def create_editor():
     notebook_output = ttk.Notebook(root)
     notebook_output.config(height=180)
     notebook_output.pack(side="bottom", fill="x")
+    terminal_tm = TerminalTM(notebook_output)
 
     frame_results = tk.Frame(notebook_output)
     frame_err_lex = tk.Frame(notebook_output)
@@ -252,6 +254,7 @@ def create_editor():
         frame_err_sin=frame_err_sin,
         frame_err_lex=frame_err_lex,
         frame_err_sem=frame_err_sem,
+        terminal_tm=terminal_tm,
     )
 
     # =========================

@@ -17,7 +17,8 @@ def resize_image(image_path, width, height):
 def create_buttons(button_frame, editor_tabs, mensaje, pantalla_errores,
                    frame_lexico, frame_sintactico, frame_semantico,
                    frame_hash, frame_intermedio,
-                   frame_err_sin=None, frame_err_lex=None, frame_err_sem=None):
+                   frame_err_sin=None, frame_err_lex=None, frame_err_sem=None,
+                   terminal_tm=None):
 
     try:
         img_new     = resize_image(os.path.abspath("img/new.png"),     2, 2)
@@ -48,6 +49,8 @@ def create_buttons(button_frame, editor_tabs, mensaje, pantalla_errores,
     # Compilación completa: léxico + sintáctico + semántico + código TM/.ci.
     # Devuelve la ruta del .tm generado (None si hubo errores).
     def compilar(mostrar=False, mostrar_codigo=False):
+        if terminal_tm is not None:
+            terminal_tm.limpiar()
         return run_semantic_analysis(
             editor_tabs, mensaje,
             frame_lexico, pantalla_errores,
@@ -85,5 +88,5 @@ def create_buttons(button_frame, editor_tabs, mensaje, pantalla_errores,
 
     # Botón Ejecutar → recompila el programa actual y lo ejecuta en la TM
     tk.Button(button_frame, text="▶ Ejecutar TM",
-              command=lambda: ejecutar_tm(compilar(mostrar_codigo=True), mensaje),
+              command=lambda: ejecutar_tm(compilar(mostrar_codigo=True), mensaje, terminal_tm),
               **btn_params).pack(side="left", padx=2)

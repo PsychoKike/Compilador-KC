@@ -9,7 +9,6 @@ from intermedio import generar_codigo_intermedio
 from tab_widget import TabWithCloseButton
 import tkinter as tk
 import os
-import subprocess
 
 ruta_archivos = {}
 
@@ -446,6 +445,10 @@ def run_semantic_analysis(editor_tabs, mensaje, frame_lexico,
     Con frame_intermedio, si no hay errores genera los archivos .tm y .ci
     y devuelve la ruta del .tm (None si no se generó código).
     """
+    if frame_intermedio is not None:
+        # Invalidar primero el resultado anterior, incluso si esta compilación falla.
+        build_code_view(frame_intermedio, None, None, None,
+                        aviso="Compilación en curso. No hay resultados vigentes todavía.")
     texto = obtener_texto_actual(editor_tabs)
     if not texto:
         mensaje.set("No hay archivo abierto")
@@ -538,17 +541,18 @@ def rutas_de_salida(editor_tabs):
     return base + ".tm", base + ".ci"
 
 
-def ejecutar_tm(ruta_tm, mensaje):
-    """Abre una consola con el simulador TM ejecutando el .tm recién generado."""
+def ejecutar_tm(ruta_tm, mensaje, terminal_tm=None):
+    """Ejecuta el archivo recién compilado en la consola integrada del IDE."""
     if not ruta_tm:
         return
     if not os.path.exists(TM_EXE):
         mensaje.set(f"⚠️  No se encontró el simulador: {TM_EXE}")
         return
-    subprocess.Popen([TM_EXE, ruta_tm, "-g"],
-                     cwd=os.path.dirname(ruta_tm),
-                     creationflags=subprocess.CREATE_NEW_CONSOLE)
-    mensaje.set(f"▶ Ejecutando {os.path.basename(ruta_tm)} en la TM (ver consola)")
+    if terminal_tm is None:
+        mensaje.set("No se encontró el panel de terminal TM del editor.")
+        return
+    if terminal_tm.ejecutar(TM_EXE, os.path.abspath(ruta_tm)):
+        mensaje.set(f"▶ Ejecutando {os.path.basename(ruta_tm)} en la terminal inferior")
 
 
 def build_code_view(frame, emisor, codigo_ci, ruta_tm, aviso=None):

@@ -15,6 +15,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <math.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #ifndef TRUE
 #define TRUE 1
@@ -45,6 +48,7 @@ typedef enum {
    opHALT,    /* RR     halt, operands are ignored */
    opIN,      /* RR     read into reg(r); s and t are ignored */
    opOUT,     /* RR     write from reg(r), s and t are ignored */
+   opOUTC,    /* RR     imprimir un byte de texto desde reg(r) */
    opADD,    /* RR     reg(r) = reg(s)+reg(t) */
    opSUB,    /* RR     reg(r) = reg(s)-reg(t) */
    opMUL,    /* RR     reg(r) = reg(s)*reg(t) */
@@ -96,7 +100,7 @@ double dMem [DADDR_SIZE];
 double reg [NO_REGS];
 
 char * opCodeTab[]
-        = {"HALT","IN","OUT","ADD","SUB","MUL","DIV","TRNC","????",
+        = {"HALT","IN","OUT","OUTC","ADD","SUB","MUL","DIV","TRNC","????",
             /* RR opcodes */
            "LD","ST","????", /* RM opcodes */
            "LDA","LDC","JLT","JLE","JGT","JGE","JEQ","JNE","????"
@@ -104,8 +108,11 @@ char * opCodeTab[]
           };
 
 char * stepResultTab[]
-        = {"Correcto","Ejecucion finalizada (HALT)","Error: memoria de instrucciones",
-           "Error: memoria de datos","Error: division entre cero"
+        = {"Paso completado. El programa puede continuar con s o g.",
+           "Ejecucion finalizada (HALT): el programa termino normalmente.",
+           "Ejecucion detenida: se intento acceder fuera de la memoria de instrucciones.",
+           "Ejecucion detenida: se intento acceder fuera de la memoria de datos.",
+           "Ejecucion detenida: no se puede dividir entre cero. Revise el divisor del programa."
           };
 
 char pgmName[1024];
@@ -262,8 +269,8 @@ int atEOL(void)
 
 /********************************************/
 int error( char * msg, int lineNo, int instNo)
-{ printf("Line %d",lineNo);
-  if (instNo >= 0) printf(" (Instruction %d)",instNo);
+{ printf("Error al cargar el archivo TM, linea %d",lineNo);
+  if (instNo >= 0) printf(" (instruccion %d)",instNo);
   printf("   %s\n",msg);
   return FALSE;
 } /* error */
@@ -398,18 +405,19 @@ STEPRESULT stepTM (void)
   { /* RR instructions */
     case opHALT :
     /***********************************/
-      printf("HALT: %1d,%1d,%1d\n",r,s,t);
+      printf("\n[Fin del programa] Se alcanzo la instruccion HALT en la direccion %d.\n", pc);
       return srHALT ;
       /* break; */
 
     case opIN :
     /***********************************/
       do
-      { printf("Ingrese un numero (IN): ") ;
+      { printf("\n[Entrada del programa] El programa solicita un dato numerico (IN).\n");
+        printf("Escriba un entero o decimal con punto y presione Enter: ");
         fflush(stdout);
         if (!readConsoleLine()) return srHALT;
         ok = getNum();
-        if ( ! ok ) printf ("Valor ilegal\n");
+        if ( ! ok ) printf ("Entrada no valida. Intente con un numero, por ejemplo 12, -3 o 2.5.\n");
         else reg[r] = numReal;
       }
       while (! ok);
@@ -421,6 +429,7 @@ STEPRESULT stepTM (void)
         printf ("Resultado del programa (OUT): %s\n", salida ) ;
       }
       break;
+    case opOUTC : putchar((unsigned char)(int)reg[r]); break;
     case opADD :  reg[r] = reg[s] + reg[t] ;  break;
     case opSUB :  reg[r] = reg[s] - reg[t] ;  break;
     case opMUL :  reg[r] = reg[s] * reg[t] ;  break;
@@ -481,9 +490,8 @@ static void mostrarCodigoIntermedio(void)
   if (!archivo)
   {
     printf("\nNo se encontro el codigo intermedio: %s\n", ruta);
-    puts("Primero genera los dos archivos con el compilador:");
-    puts("  tiny.exe ejemplos\\factorial.tny");
-    puts("Despues ejecuta tm.exe con el .tm y utiliza el comando v.\n");
+    puts("Genere los archivos .tm y .ci desde el Compilador KC.");
+    puts("El comando v busca el .ci con el mismo nombre y carpeta que el .tm cargado.\n");
     return;
   }
   printf("\n======= CODIGO INTERMEDIO: %s =======\n", ruta);
@@ -511,14 +519,14 @@ int doCommand (void)
   { case 't' :
     /***********************************/
       traceflag = ! traceflag ;
-      printf("Tracing now ");
-      if ( traceflag ) printf("on.\n"); else printf("off.\n");
+      printf("Rastreo %s: %s\n", traceflag ? "activado" : "desactivado",
+             traceflag ? "se mostrara cada instruccion antes de ejecutarla." : "solo se mostraran los mensajes y resultados.");
       break;
 
     case 'h' :
       puts("\nCOMANDOS DE LA MAQUINA TM:");
       puts(" h        Mostrar esta ayuda");
-      puts(" v        Ver codigo intermedio (.ci) generado desde TINY");
+      puts(" v        Ver codigo intermedio (.ci) generado por el Compilador KC");
       puts(" i b n    Ver n instrucciones TM desde la direccion b");
       puts(" d b n    Ver n posiciones de memoria de datos desde b");
       puts(" r        Ver el contenido de los registros");
@@ -528,8 +536,10 @@ int doCommand (void)
       puts(" p        Activar/desactivar contador de instrucciones");
       puts(" c        Reiniciar registros y memoria de datos");
       puts(" q        Salir del simulador\n");
-      puts("NOTA: el codigo intermedio lo produce tiny.exe, no tm.exe.");
-      puts("      El comando v muestra el archivo .ci del mismo programa.\n");
+      puts("Ejemplos: s 5 ejecuta cinco instrucciones; d 0 10 muestra diez celdas desde 0.");
+      puts("r muestra registros internos; R7 es el contador de programa (siguiente instruccion).");
+      puts("IN solicita datos; OUT muestra resultados; HALT indica el fin del programa.");
+      puts("El comando v muestra el archivo .ci del mismo programa.\n");
       break;
 
     case 'v' :
@@ -539,21 +549,21 @@ int doCommand (void)
     case 'p' :
     /***********************************/
       icountflag = ! icountflag ;
-      printf("Printing instruction count now ");
-      if ( icountflag ) printf("on.\n"); else printf("off.\n");
+      printf("Contador de instrucciones %s para el comando g.\n", icountflag ? "activado" : "desactivado");
       break;
 
     case 's' :
     /***********************************/
       if ( atEOL ())  stepcnt = 1;
       else if ( getNum ())  stepcnt = abs(num);
-      else   printf("Step count?\n");
+      else   printf("Cantidad no valida. Use s o s 5 para ejecutar uno o cinco pasos.\n");
       break;
 
     case 'g' :   stepcnt = 1 ;     break;
 
     case 'r' :
     /***********************************/
+      puts("Registros internos de la TM (R7 indica la siguiente instruccion):");
       for (i = 0; i < NO_REGS; i++)
       { printf("%1d: %8g    ", i,reg[i]);
         if ( (i % 4) == 3 ) printf ("\n");
@@ -568,9 +578,10 @@ int doCommand (void)
         if ( getNum ()) printcnt = num ;
       }
       if ( ! atEOL ())
-        printf ("Instruction locations?\n");
+        printf ("Formato no valido. Use i 0 10 para ver diez instrucciones desde 0.\n");
       else
-      { while ((iloc >= 0) && (iloc < IADDR_SIZE)
+      { puts("Memoria de instrucciones: direccion, operacion y operandos.");
+        while ((iloc >= 0) && (iloc < IADDR_SIZE)
                 && (printcnt > 0) )
         { writeInstruction(iloc);
           iloc++ ;
@@ -587,9 +598,10 @@ int doCommand (void)
         if ( getNum ()) printcnt = num ;
       }
       if ( ! atEOL ())
-        printf("Data locations?\n");
+        printf("Formato no valido. Use d 0 10 para ver diez celdas desde 0.\n");
       else
-      { while ((dloc >= 0) && (dloc < DADDR_SIZE)
+      { puts("Memoria de datos: direccion de la celda y valor almacenado.");
+        while ((dloc >= 0) && (dloc < DADDR_SIZE)
                   && (printcnt > 0))
         { printf("%5d: %g\n",dloc,dMem[dloc]);
           dloc++;
@@ -608,11 +620,12 @@ int doCommand (void)
       dMem[0] = DADDR_SIZE - 1 ;
       for (loc = 1 ; loc < DADDR_SIZE ; loc++)
             dMem[loc] = 0 ;
+      puts("Estado reiniciado: registros y datos restaurados. El programa sigue cargado; use g para ejecutarlo desde el inicio.");
       break;
 
     case 'q' : return FALSE;  /* break; */
 
-    default : printf("Command %c unknown.\n", cmd); break;
+    default : printf("Comando '%c' desconocido. Escriba h para consultar la ayuda.\n", cmd); break;
   }  /* case */
   stepResult = srOKAY;
   if ( stepcnt > 0 )
@@ -625,7 +638,7 @@ int doCommand (void)
         stepcnt++;
       }
       if ( icountflag )
-        printf("Number of instructions executed = %d\n",stepcnt);
+        printf("Total de instrucciones ejecutadas por g: %d\n",stepcnt);
     }
     else
     { while ((stepcnt > 0) && (stepResult == srOKAY))
@@ -647,8 +660,14 @@ int doCommand (void)
 
 int main( int argc, char * argv[] )
 { int autoEjecutar = (argc == 3 && strcmp(argv[2], "-g") == 0);
+  /* Mostrar cada salida inmediatamente, también con tuberías del IDE. */
+  setvbuf(stdout, NULL, _IONBF, 0);
+#ifdef _WIN32
+  SetConsoleOutputCP(CP_UTF8);
+#endif
   if (argc != 2 && !autoEjecutar)
-  { printf("usage: %s <filename> [-g]\n",argv[0]);
+  { printf("Uso: %s archivo.tm [-g]\n",argv[0]);
+    puts("Indique el archivo TM generado por el Compilador KC. -g inicia su ejecucion automaticamente.");
     exit(1);
   }
   if (snprintf(pgmName, sizeof(pgmName), "%s", argv[1]) >= (int)sizeof(pgmName))
@@ -669,7 +688,7 @@ int main( int argc, char * argv[] )
   }
   pgm = fopen(pgmName,"r");
   if (pgm == NULL)
-  { printf("file '%s' not found\n",pgmName);
+  { printf("No se pudo abrir el programa TM: '%s'. Revise la ruta y que el archivo exista.\n",pgmName);
     exit(1);
   }
 
@@ -683,7 +702,11 @@ int main( int argc, char * argv[] )
   /* switch input file to terminal */
   /* reset( input ); */
   /* read-eval-print */
-  printf("Simulador TM listo. Escriba h para ver la ayuda.\n");
+  printf("\n=== Maquina TM del Compilador KC ===\n");
+  printf("Programa cargado: %s\n", pgmName);
+  puts("IN pide un numero; OUT muestra un resultado; HALT significa que el programa termino.");
+  puts("Los mensajes entre corchetes describen la ejecucion; no son resultados numericos del programa.");
+  puts("Comandos: g = ejecutar, s = un paso, h = ayuda, q = salir.\n");
   if (autoEjecutar)          /* KC: ejecutar al iniciar */
   { STEPRESULT resultado = srOKAY;
     printf("Ejecutando %s ...\n", pgmName);
@@ -693,7 +716,7 @@ int main( int argc, char * argv[] )
       resultado = stepTM ();
     }
     printf( "%s\n",stepResultTab[resultado] );
-    printf("Puede revisar memoria (d), registros (r) o salir (q).\n");
+    printf("La consola sigue abierta para inspeccion: d 0 10 muestra memoria, r muestra registros y q sale.\n");
   }
   do
      done = ! doCommand ();

@@ -8,6 +8,10 @@ main {
     int n, i, cant_a, cant_b, cant_c;
     float venta, total_a, total_b, total_c;
 
+    cout << "CLASIFICACION DE VENTAS POR IMPORTE";
+    cout << "Agrupa las ventas en: hasta 200; mas de 200 y menos de 400; desde 400.";
+    cout << "Al terminar muestra la cantidad de ventas y el importe acumulado de cada grupo.";
+    cout << "Ingrese la cantidad de ventas que va a registrar:";
     cin >> n;
     i = 0;
     cant_a = 0;
@@ -18,6 +22,7 @@ main {
     total_c = 0;
 
     while i < n
+        cout << "Ingrese el importe de la siguiente venta:";
         cin >> venta;
         if venta <= 200 then
             cant_a++;
@@ -35,9 +40,9 @@ main {
     end
 
     cout << "Ventas de 200 o menos: " << cant_a;
-    cout << "Importe: " << total_a;
-    cout << "Ventas entre 200 y 400: " << cant_b;
-    cout << "Importe: " << total_b;
+    cout << "Importe acumulado de ventas de 200 o menos: " << total_a;
+    cout << "Cantidad de ventas mayores a 200 y menores a 400: " << cant_b;
+    cout << "Importe acumulado de ventas mayores a 200 y menores a 400: " << total_b;
     cout << "Ventas de 400 o mas: " << cant_c;
-    cout << "Importe: " << total_c;
+    cout << "Importe acumulado de ventas de 400 o mas: " << total_c;
 }

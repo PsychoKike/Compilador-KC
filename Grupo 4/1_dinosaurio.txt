@@ -5,10 +5,15 @@ main {
     // Salidas:  peso en kg, longitud en m
     float peso_lb, largo_pie, peso_kg, largo_m;
 
+    cout << "CONVERSION DE MEDIDAS DEL DINOSAURIO";
+    cout << "Convierte el peso de libras a kilogramos y la longitud de pies a metros.";
+    cout << "Ingrese el peso en libras:";
     cin >> peso_lb;
+    cout << "Ingrese la longitud en pies:";
     cin >> largo_pie;
 
-    peso_kg = peso_lb * 0.453592;
+    // Factores exactos: 1 libra = 0.45359237 kg; 1 pie = 0.3048 m.
+    peso_kg = peso_lb * 0.45359237;
     largo_m = largo_pie * 0.3048;
 
     cout << "Peso (kg): " << peso_kg;
